@@ -18,7 +18,7 @@ use structs::responses::{base::Response, error::ErrorCode};
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
-    dotenv::dotenv().ok();
+    dotenvy::dotenv().ok();
 
     // Default to ``info`` logging level
     if std::env::var("RUST_LOG").is_err() {
@@ -44,7 +44,8 @@ async fn main() -> std::io::Result<()> {
         match Database::try_init().await {
             Ok(db) => break db,
             Err(err) => {
-                let attempt = database::DB_ATTEMPT.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
+                let attempt =
+                    database::DB_ATTEMPT.fetch_add(1, std::sync::atomic::Ordering::SeqCst) + 1;
                 log::error!("Failed to initialize database: {err}");
 
                 if attempt >= database::DB_ATTEMPTS_MAX as usize {

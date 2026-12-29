@@ -6,7 +6,7 @@
 use std::fmt::Display;
 
 use actix_web::web::Data;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use mongodb::bson::doc;
 use rand::Rng;
 use serde::{Deserialize, Serialize};
@@ -137,8 +137,8 @@ pub struct Clan {
     pub announcements: Vec<Announcement>,
 
     /// Creation date of the clan, in UTC.
-    #[serde(with = "chrono::serde::ts_seconds")]
-    pub date_created: DateTime<Utc>,
+    #[serde(with = "jiff::fmt::serde::timestamp::second::required")]
+    pub date_created: Timestamp,
 
     /// If this flag is `true`, then the clan should
     /// automatically accept any player that requests to join.
@@ -178,7 +178,7 @@ impl Default for Clan {
             members: Vec::new(),
             blacklist: Vec::new(),
             announcements: Vec::new(),
-            date_created: Utc::now(),
+            date_created: Timestamp::now(),
             auto_accept: false,
             int_attr1: 0,
             int_attr2: 0,
