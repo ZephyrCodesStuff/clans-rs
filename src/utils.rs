@@ -2,13 +2,13 @@
 //! scoped by their purpose.
 
 pub mod date_format {
-    //! Custom date formatting for serialization with ``chrono`` and ``serde``.
+    //! Custom date formatting for serialization with ``jiff`` and ``serde``.
     
-    use chrono::{DateTime, Utc};
+    use jiff::Timestamp;
 
     /// ISO 8601 format (yyyy-mm-ddThh:mm:ssZ).
-    pub fn iso8601(dt: &DateTime<Utc>) -> String {
-        dt.format("%Y-%m-%dT%H:%M:%SZ").to_string()
+    pub fn iso8601(dt: &Timestamp) -> String {
+        dt.strftime("%Y-%m-%dT%H:%M:%SZ").to_string()
     }
 }
 
@@ -63,5 +63,55 @@ pub mod auth {
         }
 
         next.call(req).await
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use jiff::Timestamp;
+
+    use crate::{
+        structs::entities::{announcement::Announcement, clan::Clan},
+        utils::date_format,
+    };
+
+    #[test]
+    fn iso8601_omits_fractional_seconds() {
+        let ts = Timestamp::new(1_735_501_234, 987_654_321).expect("valid timestamp");
+        assert_eq!(date_format::iso8601(&ts), "2024-12-29T19:40:34Z");
+    }
+
+    #[test]
+    fn clan_timestamps_roundtrip_as_bson_int64() {
+        let expected_secs = 1_735_501_234_i64;
+        let mut clan = Clan::default();
+        clan.date_created = Timestamp::from_second(expected_secs).expect("valid timestamp");
+
+        let bson = mongodb::bson::to_bson(&clan).expect("serialize clan");
+        let doc = bson.as_document().expect("clan serializes as document");
+        assert_eq!(doc.get_i64("date_created").expect("i64 field"), expected_secs);
+
+        let decoded: Clan = mongodb::bson::from_document(doc.clone()).expect("deserialize clan");
+        assert_eq!(decoded.date_created.as_second(), expected_secs);
+    }
+
+    #[test]
+    fn announcement_timestamps_roundtrip_as_bson_int64() {
+        let created_secs = 1_735_501_234_i64;
+        let expire_secs = 1_735_587_634_i64;
+        let mut announcement = Announcement::default();
+        announcement.date_created =
+            Timestamp::from_second(created_secs).expect("valid timestamp");
+        announcement.date_expire = Timestamp::from_second(expire_secs).expect("valid timestamp");
+
+        let bson = mongodb::bson::to_bson(&announcement).expect("serialize announcement");
+        let doc = bson.as_document().expect("announcement serializes as document");
+        assert_eq!(doc.get_i64("date_created").expect("i64 field"), created_secs);
+        assert_eq!(doc.get_i64("date_expire").expect("i64 field"), expire_secs);
+
+        let decoded: Announcement =
+            mongodb::bson::from_document(doc.clone()).expect("deserialize announcement");
+        assert_eq!(decoded.date_created.as_second(), created_secs);
+        assert_eq!(decoded.date_expire.as_second(), expire_secs);
     }
 }

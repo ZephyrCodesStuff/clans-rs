@@ -8,7 +8,7 @@
 
 #![allow(clippy::missing_docs_in_private_items)]
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use xml::{writer::XmlEvent, EmitterConfig};
 
 use crate::{
@@ -47,13 +47,13 @@ pub struct ClanInfo {
     tag: String,
     description: String,
     members: u32,
-    date_created: DateTime<Utc>,
+    date_created: Timestamp,
     auto_accept: u8,
     int_attr1: u32,
     int_attr2: u32,
     int_attr3: u32,
     size: u32,
-    platform: Platform
+    platform: Platform,
 }
 
 #[allow(clippy::cast_possible_truncation)]
@@ -64,14 +64,18 @@ impl From<Clan> for ClanInfo {
             name: clan.name,
             tag: clan.tag,
             description: clan.description,
-            members: clan.members.iter().filter(|p| p.status == Status::Member).count() as u32,
+            members: clan
+                .members
+                .iter()
+                .filter(|p| p.status == Status::Member)
+                .count() as u32,
             date_created: clan.date_created,
             auto_accept: u8::from(clan.auto_accept),
             int_attr1: clan.int_attr1,
             int_attr2: clan.int_attr2,
             int_attr3: clan.int_attr3,
             size: clan.size,
-            platform: clan.platform
+            platform: clan.platform,
         }
     }
 }
@@ -89,7 +93,7 @@ impl ToXML for ClanInfo {
 
         // Check if the platform fits in the name, along with a space
         let platform = self.platform.to_string();
-        let pretty_name = if self.name.len() + 1 + platform.len()  > MAX_CLAN_NAME_LENGTH {
+        let pretty_name = if self.name.len() + 1 + platform.len() > MAX_CLAN_NAME_LENGTH {
             // Remove the last ``platform.len() + 1`` characters from the name, and set the previous 3 characters to "..."
             // Format: `<name>[...] <platform>`
             let name_len = MAX_CLAN_NAME_LENGTH - platform.len() - 1 - 3;
@@ -145,7 +149,7 @@ pub struct ClanSearchInfo {
     name: String,
     tag: String,
     members: u32,
-    platform: Platform
+    platform: Platform,
 }
 
 #[allow(clippy::cast_possible_truncation)]
@@ -155,8 +159,12 @@ impl From<Clan> for ClanSearchInfo {
             id: clan.id(),
             name: clan.name,
             tag: clan.tag,
-            members: clan.members.iter().filter(|p| p.status == Status::Member).count() as u32,
-            platform: clan.platform
+            members: clan
+                .members
+                .iter()
+                .filter(|p| p.status == Status::Member)
+                .count() as u32,
+            platform: clan.platform,
         }
     }
 }
@@ -174,7 +182,7 @@ impl ToXML for ClanSearchInfo {
 
         // Check if the platform fits in the name, along with a space
         let platform = self.platform.to_string();
-        let pretty_name = if self.name.len() + 1 + platform.len()  > MAX_CLAN_NAME_LENGTH {
+        let pretty_name = if self.name.len() + 1 + platform.len() > MAX_CLAN_NAME_LENGTH {
             // Remove the last ``platform.len() + 1`` characters from the name, and set the previous 3 characters to "..."
             // Format: `<name>[...] <platform>`
             let name_len = MAX_CLAN_NAME_LENGTH - platform.len() - 1 - 3;
@@ -228,7 +236,7 @@ pub struct ClanPlayerInfo {
     online_name: String,
     allow_msg: u8,
     members: u32,
-    pub(crate) platform: Platform
+    pub(crate) platform: Platform,
 }
 
 #[allow(clippy::cast_possible_truncation)]
@@ -252,8 +260,12 @@ impl From<(Clan, Jid)> for ClanPlayerInfo {
             status: *status as u32,
             online_name: player.username.clone(),
             allow_msg,
-            members: clan.members.iter().filter(|p| p.status == Status::Member).count() as u32,
-            platform: clan.platform
+            members: clan
+                .members
+                .iter()
+                .filter(|p| p.status == Status::Member)
+                .count() as u32,
+            platform: clan.platform,
         }
     }
 }
@@ -278,7 +290,7 @@ impl ToXML for ClanPlayerInfo {
             // Format: `<name>[...] <platform>`
             let mut name_len = MAX_CLAN_NAME_LENGTH - platform.len() - 1 - 3; // Removing the space, the platform tag, and the 3 dots
             let mut new_name = self.name.clone();
-            
+
             // We can't split the name in the middle of a character
             // so we have to find the last character boundary
             while !new_name.is_char_boundary(name_len) {
@@ -288,7 +300,7 @@ impl ToXML for ClanPlayerInfo {
             new_name.truncate(name_len);
             pretty_name = format!("{new_name}... {platform}");
         }
-            
+
         for (elem, value) in [
             ("name", pretty_name.as_str()),
             ("tag", &self.tag),
@@ -312,10 +324,10 @@ impl ToXML for ClanPlayerInfo {
 
 /// XML entity for a player's full info.
 /// See: [`Player`]
-/// 
+///
 /// ### Used for:
 /// - `/get_member_info`.
-/// 
+///
 /// ### XML format:
 /// ```xml
 /// <info jid="{jid}">
@@ -566,7 +578,7 @@ pub struct AnnouncementInfo {
     subject: String,
     msg: String,
     jid: String,
-    msg_date: DateTime<Utc>,
+    msg_date: Timestamp,
     bin_data: String,
     from_id: AnnouncementId,
 }

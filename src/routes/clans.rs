@@ -44,11 +44,11 @@ pub async fn get_clan_info(
         return Response::error(ErrorCode::InternalServerError);
     };
 
-    if clan.is_none() {
+    let Some(clan) = clan else {
         return Response::error(ErrorCode::NoSuchClan);
-    }
+    };
 
-    let info = ClanInfo::from(clan.unwrap());
+    let info = ClanInfo::from(clan);
     Response::success(Content::Item(info))
 }
 
@@ -74,7 +74,7 @@ pub async fn get_clan_list(
     {
         Ok(player) => player,
         Err(e) => {
-            log::error!("Failed to look-up player `{}` in the database: {}", jid, e);
+            log::error!("Failed to look-up player `{jid}` in the database: {e}");
             return Response::error(ErrorCode::InternalServerError);
         }
     };
@@ -82,8 +82,8 @@ pub async fn get_clan_list(
     // Store the player's Jid in the database, if it doesn't exist
     if player.is_none() {
         match database.players.insert_one(jid_ext).await {
-            Ok(_) => log::info!("Inserted player `{}` into the database", jid),
-            Err(e) => log::error!("Failed to log player `{}` into the database: {}", jid, e),
+            Ok(_) => log::info!("Inserted player `{jid}` into the database"),
+            Err(e) => log::error!("Failed to log player `{jid}` into the database: {e}"),
         }
     }
 
@@ -103,7 +103,7 @@ pub async fn get_clan_list(
     while let Some(clan) = clans.next().await {
         match clan {
             Ok(clan) => data.push(clan),
-            Err(e) => log::error!("Error while fetching clan: {}", e),
+            Err(e) => log::error!("Error while fetching clan: {e}"),
         }
     }
 
@@ -155,11 +155,11 @@ pub async fn clan_search(
         //
         // We want clans of all platforms to be visible, but not cross-joinable,
         // so we do support searching but will block joining in the other endpoints.
-        if value.ends_with("[ps3]") {
-            value = value.strip_suffix("[ps3]").unwrap().trim().to_string();
+        if let Some(stripped) = value.strip_suffix("[ps3]") {
+            value = stripped.trim().to_string();
             platform = Some("Console");
-        } else if value.ends_with("[pc]") {
-            value = value.strip_suffix("[pc]").unwrap().trim().to_string();
+        } else if let Some(stripped) = value.strip_suffix("[pc]") {
+            value = stripped.trim().to_string();
             platform = Some("Emulator");
         }
 

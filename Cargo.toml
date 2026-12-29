@@ -4,27 +4,30 @@ edition = "2021"
 name = "clans-rs"
 description = "A Rust implementation of the Sony Clans API for the PlayStation 3 system."
 authors = ["ZephyrCodesStuff <zeph@zephs.me>"]
-keywords = ["clans", "sony", "playstation", "ps3", "api"]
+keywords = ["api", "clans", "playstation", "ps3", "sony"]
 categories = ["api", "web"]
 
 version = "1.1.0"
 repository = "https://github.com/ZephyrCodesStuff/clans-rs"
 
-license = "GPL-3.0"
 readme = "README.md"
+license = "AGPL-3.0"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
+[features]
+admin = []
+
 [dependencies]
-actix-web = "4.9.0"
+actix-web = { version = "4.25.1", default-features = false, features = ["compat", "compress-brotli", "compress-gzip", "compress-zstd", "cookies-0_18", "macros", "unicode", "ws"] }
 base64 = "0.22.1"
-chrono = { version = "0.4.38", features = ["serde"] }
-dotenv = "0.15.0"
+dotenvy = "0.15.7"
 futures-util = "0.3.31"
+jiff = { version = "1.1.1", features = ["serde"] }
 log = "0.4.20"
-mongodb = "3.2.5"
+mongodb = "3.11"
 openssl = "0.10.72"
-pretty_env_logger = "0.5.0"
+pretty_env_logger = "0.6"
 rand = "0.8.5"
 regex = "1.12.2"
 serde = { version = "1.0.215", features = ["derive"] }
@@ -33,25 +36,22 @@ xml-rs = "0.8.23"
 
 # Configure the linters to be as annoying as possible
 [lints.clippy]
-cargo = "deny"
 all = "deny"
-pedantic = "deny"
+cargo = "deny"
 nursery = "deny"
+pedantic = "deny"
 
-correctness = "warn"
-style = "warn"
 complexity = "warn"
+correctness = "warn"
 perf = "warn"
+style = "warn"
 
+cast_possible_truncation = { level = "allow", priority = 1 }
+cast_sign_loss = { level = "allow", priority = 1 }
 # Override some of the default lints
 multiple_crate_versions = { level = "allow", priority = 1 }
-cast_sign_loss = { level = "allow", priority = 1 }
-cast_possible_truncation = { level = "allow", priority = 1 }
 
 missing_docs_in_private_items = { level = "deny", priority = 1 }
 
 [lints.rust]
 unused_imports = "forbid"
-
-[features]
-admin = []
